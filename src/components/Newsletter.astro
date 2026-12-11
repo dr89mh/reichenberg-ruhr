@@ -2,6 +2,19 @@
 const FORM_ACTION = 'https://news.reichenberg.ruhr/subscription/form';
 const DE_LIST_UUID = '888324d2-1852-4e46-b06d-7e6f4e2c3f9c';
 const EN_LIST_UUID = 'b2bb7fb3-106f-42b3-80b5-72c30131bc21';
+// Spam-Schutz: listmonk verlangt eine gelöste ALTCHA-Proof-of-Work-Aufgabe (selbst gehostet,
+// ohne Cookies/Drittanbieter). Die Challenge kommt cross-origin — reichenberg.ruhr steht in
+// listmonks security.cors_origins.
+const CAPTCHA_CHALLENGE_URL = 'https://news.reichenberg.ruhr/api/public/captcha/altcha';
+const CAPTCHA_STRINGS = JSON.stringify({
+  label: 'Ich bin kein Bot',
+  verifying: 'Prüfe …',
+  verified: 'Geprüft',
+  verificationRequired: 'Bitte kurz prüfen lassen.',
+  waitAlert: 'Prüfung läuft … einen Moment.',
+  expired: 'Abgelaufen — bitte erneut prüfen.',
+  error: 'Prüfung fehlgeschlagen — bitte Seite neu laden.',
+});
 ---
 
 <section class="section" id="newsletter" data-id="#05 / newsletter">
@@ -44,7 +57,20 @@ const EN_LIST_UUID = 'b2bb7fb3-106f-42b3-80b5-72c30131bc21';
         aria-label="E-Mail-Adresse"
       />
       <button class="btn btn-primary" type="submit">abonnieren</button>
+
+      <div class="nl-captcha">
+        <altcha-widget
+          challengeurl={CAPTCHA_CHALLENGE_URL}
+          name="altcha"
+          auto="onfocus"
+          hidelogo
+          hidefooter
+          strings={CAPTCHA_STRINGS}
+        ></altcha-widget>
+      </div>
     </form>
+    <!-- ALTCHA-Widget direkt von listmonk: bleibt versionsgleich mit der serverseitigen Prüfung. -->
+    <script is:inline src="https://news.reichenberg.ruhr/public/static/altcha.umd.js" defer></script>
 
     <p class="nl-note">
       Double-Opt-in: Du bekommst zuerst eine Bestätigungsmail. Abmeldung jederzeit über den
@@ -164,6 +190,22 @@ const EN_LIST_UUID = 'b2bb7fb3-106f-42b3-80b5-72c30131bc21';
   .nl-input:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+  .nl-captcha {
+    flex: 1 1 100%;
+    /* Seite ist rein dunkel: Checkbox im Dark-Look + Akzentfarbe wie die Sprach-Radios */
+    color-scheme: dark;
+    accent-color: var(--accent);
+    --altcha-max-width: 100%;
+    --altcha-border-width: 1px;
+    --altcha-border-radius: 4px;
+    --altcha-color-base: transparent;
+    --altcha-color-border: var(--border);
+    --altcha-color-text: var(--ink);
+    --altcha-color-border-focus: var(--accent);
+    --altcha-color-active: var(--accent);
+    --altcha-color-error-text: var(--accent);
+    font-size: 13px;
   }
   .nl-note {
     color: var(--muted);
